@@ -1,4 +1,9 @@
-# Python 3.12 on Windows. LeRobot extras cover SO-101 serial motors,
-# dataset tools, ACT training, and Rerun visualization.
+# Python 3.12 on Windows. Install the CPU or CUDA build of this PyTorch pair
+# first (see README.md); both satisfy these version pins.
+torch==2.14.1
+torchvision==0.29.1
+
+# LeRobot extras cover SO-101 serial motors, dataset tools,
+# ACT training, and Rerun visualization.
 lerobot[core-scripts,feetech,training,dataset-viz]==0.7.0
 matplotlib==3.11.2

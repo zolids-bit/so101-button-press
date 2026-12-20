@@ -6,12 +6,30 @@ This repository records SO-101 demonstrations, prepares local LeRobot datasets, 
 
 ## Set up a new Windows laptop
 
-Use Windows and Python 3.12. Install Git and Python, clone this repository, then run these commands from its root in PowerShell:
+Use Windows and Python 3.12. Install Git and Python, clone this repository, then create the environment from its root in PowerShell:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
+```
+
+Install the matching PyTorch and TorchVision pair **before** the rest of the requirements. Choose the CPU build on a laptop without a compatible NVIDIA GPU:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cpu
+```
+
+For NVIDIA CUDA 12.6, use this build instead. For other CUDA versions, use the matching command in [PyTorch's previous-version instructions](https://pytorch.org/get-started/previous-versions/) for the same `2.14.1` / `0.29.1` pair:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+```
+
+Then install the remaining packages, verify PyTorch, and copy the device template:
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "import torch, torchvision; print(torch.__version__, torchvision.__version__, torch.cuda.is_available())"
 Copy-Item training_data\button_press\setup.example.json training_data\button_press\setup.json
 ```
 
@@ -25,7 +43,7 @@ $setup = Get-Content training_data\button_press\setup.json -Raw | ConvertFrom-Js
 & .\.venv\Scripts\lerobot-calibrate.exe --teleop.type=so101_leader "--teleop.port=$($setup.leader.port)" "--teleop.id=$($setup.leader.id)"
 ```
 
-Install an FFmpeg build with shared libraries available on `PATH` for video decoding, following the [LeRobot installation guide](https://github.com/huggingface/lerobot/blob/main/docs/source/installation.mdx); check it with `ffmpeg -version`. Then run the camera preview and `teleop.py --plan` below. Training defaults to CUDA with bf16 precision. On a laptop without a compatible NVIDIA GPU, use `train.py --device cpu`; CPU training may be slow. For CUDA training, install a [PyTorch build matching that laptop's CUDA setup](https://pytorch.org/get-started/locally/) and use `--mixed-precision no` if bf16 is unsupported. Rollout and evaluation also accept `--device cpu`.
+Install an FFmpeg build with shared libraries available on `PATH` for video decoding, following the [LeRobot installation guide](https://github.com/huggingface/lerobot/blob/main/docs/source/installation.mdx); check it with `ffmpeg -version`. Then run the camera preview and `teleop.py --plan` below. Training defaults to CUDA with bf16 precision. On a CPU-only laptop, use `train.py --device cpu`; CPU training may be slow. On CUDA hardware without bf16 support, use `--mixed-precision no`. Rollout and evaluation also accept `--device cpu`.
 
 Recordings, checkpoints, reports, and local settings are excluded from Git. A fresh clone can collect new data and train a new model, but cannot run an existing checkpoint until its model files are supplied separately.
 
