@@ -1,0 +1,32 @@
+flowchart TB
+    setup["Scene and setup.json<br/>Leader, follower, front and wrist cameras, 30 FPS"]
+    individual["slots.py record<br/>recordings/button_press_individual/&lt;session&gt;/episode-NNNN"]
+    continuous["collect.py record<br/>recordings/button_press_continuous/&lt;session&gt;"]
+    individual_merge["slots.py build<br/>recordings/button_press_individual_mergedtraining/&lt;session&gt;/&lt;timestamp&gt;"]
+    continuous_merge["collect.py merge<br/>recordings/button_press_continuous_mergedtraining/&lt;session&gt;/&lt;timestamp&gt;"]
+    training["train_act.py<br/>Default 9 epochs over the training split<br/>20% episode holdout in the documented commands"]
+    helper["train.py<br/>Select a session and source, or any local dataset<br/>Launch ACT training with shared settings"]
+    models["outputs/models/&lt;run&gt;/checkpoints/&lt;step&gt;<br/>pretrained_model + training_state"]
+    rollout["run_act.py --policy-path ...<br/>Load selected model and saved processors"]
+    robot["SO-101 follower<br/>Execute joint targets"]
+    evaluation["evaluate_act.py / plot_act_evaluation.py<br/>outputs/reports/&lt;report&gt;"]
+    previews["collect.py cameras<br/>outputs/camera_samples/button_press/"]
+    reviews["collect.py view / slots.py view<br/>outputs/episode_reviews/"]
+
+    setup --> individual
+    setup --> continuous
+    setup --> previews
+    individual --> individual_merge
+    continuous --> continuous_merge
+    individual_merge --> training
+    continuous_merge --> training
+    continuous -. direct dataset loading .-> training
+    helper --> training
+    training --> models
+    models --> rollout
+    setup -. camera and arm settings .-> rollout
+    rollout -->|predicted actions| robot
+    robot -->|camera images and joint state| rollout
+    models --> evaluation
+    individual --> reviews
+    continuous --> reviews

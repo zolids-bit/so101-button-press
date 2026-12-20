@@ -1,0 +1,4 @@
+# Python 3.12 on Windows. LeRobot extras cover SO-101 serial motors,
+# dataset tools, ACT training, and Rerun visualization.
+lerobot[core-scripts,feetech,training,dataset-viz]==0.7.0
+matplotlib==3.11.2

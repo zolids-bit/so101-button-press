@@ -1,0 +1,21 @@
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+
+# Device-specific settings and locally recorded data.
+training_data/button_press/setup.json
+training_data/button_press/sessions/
+training_data/button_press/episode_review.csv
+recordings/
+outputs/
+
+# Prevent large data and model files from being added elsewhere by mistake.
+*.mp4
+*.parquet
+*.safetensors
+*.rrd
